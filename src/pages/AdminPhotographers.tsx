@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
+import { shownPassword, copyablePassword } from "@/utils/password-display";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Camera, Plus, Search, Trash2, X, RotateCcw, Copy, Link2, KeyRound } from "lucide-react";
@@ -28,7 +29,7 @@ import {
 
 function maskedPassword(pw?: string) {
   if (!pw) return "";
-  return "•".repeat(Math.min(10, Math.max(6, pw.length)));
+  return "•".repeat(pw.startsWith("$2") ? 10 : Math.min(10, Math.max(6, pw.length)));
 }
 
 function makeUrl(path: string) {
@@ -103,6 +104,7 @@ export default function AdminPhotographers() {
     }
     setCreating(true);
     try {
+      const createdPassword = newPassword.trim();
       const created = await createPhotographer({
         full_name: newName.trim(),
         email: newEmail.trim() || undefined,
@@ -116,7 +118,7 @@ export default function AdminPhotographers() {
       setNewLogin("");
       setNewPassword("");
       await refresh();
-      setCredPhoto(created);
+      setCredPhoto({ ...created, auth_password: createdPassword });
       setCredOpen(true);
     } catch (err: any) {
       const msg = String(err?.message || "");
@@ -284,8 +286,8 @@ export default function AdminPhotographers() {
             <div className="rounded-[2rem] border border-slate-100 bg-white p-4">
               <p className="text-xs font-black uppercase tracking-widest text-slate-500">Senha</p>
               <div className="mt-2 flex items-center justify-between gap-2">
-                <p className="text-sm font-black text-slate-800">{credPhoto?.auth_password}</p>
-                <Button variant="outline" className="rounded-2xl font-black" onClick={() => copy(credPhoto?.auth_password || "")}>
+                <p className="text-sm font-black text-slate-800">{shownPassword(credPhoto?.auth_password)}</p>
+                <Button variant="outline" className="rounded-2xl font-black" onClick={() => copy(copyablePassword(credPhoto?.auth_password))}>
                   <Copy className="h-4 w-4 mr-2" /> Copiar
                 </Button>
               </div>

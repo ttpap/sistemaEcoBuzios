@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 import { cn } from "@/lib/utils";
+import { shownPassword, copyablePassword } from "@/utils/password-display";
 import type { Project } from "@/types/project";
 import type { TeacherRegistration } from "@/types/teacher";
 import { showError, showSuccess } from "@/utils/toast";
@@ -39,7 +40,7 @@ import {
 
 function maskedPassword(pw?: string) {
   if (!pw) return "";
-  return "•".repeat(Math.min(10, Math.max(6, pw.length)));
+  return "•".repeat(pw.startsWith("$2") ? 10 : Math.min(10, Math.max(6, pw.length)));
 }
 
 // Cache em localStorage é só conveniência (fallback offline). Professores
@@ -307,12 +308,12 @@ export default function AdminTeachers() {
               <div className="rounded-[2rem] border border-slate-100 bg-white p-5">
                 <p className="text-xs font-black uppercase tracking-widest text-slate-500">Senha padrão</p>
                 <div className="mt-2 flex items-center justify-between gap-3">
-                  <p className="text-sm font-black text-slate-800">{deliverTeacher?.authPassword || ""}</p>
+                  <p className="text-sm font-black text-slate-800">{shownPassword(deliverTeacher?.authPassword)}</p>
                   <Button
                     type="button"
                     variant="outline"
                     className="h-10 rounded-2xl font-black border-slate-200"
-                    onClick={() => copy(deliverTeacher?.authPassword || "")}
+                    onClick={() => copy(copyablePassword(deliverTeacher?.authPassword))}
                   >
                     <Copy className="h-4 w-4 mr-2" /> Copiar
                   </Button>

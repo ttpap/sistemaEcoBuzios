@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { shownPassword, copyablePassword } from "@/utils/password-display";
 import type { TeacherRegistration } from "@/types/teacher";
 import { showError, showSuccess } from "@/utils/toast";
 import { confirmDialog } from "@/components/ConfirmDialog";
@@ -41,7 +42,7 @@ import {
 
 function maskedPassword(pw?: string) {
   if (!pw) return "";
-  return "•".repeat(Math.min(10, Math.max(6, pw.length)));
+  return "•".repeat(pw.startsWith("$2") ? 10 : Math.min(10, Math.max(6, pw.length)));
 }
 
 export default function CoordinatorTeachers() {
@@ -239,12 +240,12 @@ export default function CoordinatorTeachers() {
             <div className="rounded-[1.75rem] border border-slate-100 bg-slate-50/60 p-4">
               <p className="text-xs font-black uppercase tracking-widest text-slate-500">Senha</p>
               <div className="mt-2 flex items-center justify-between gap-3">
-                <p className="text-sm font-black text-slate-800">{deliverTeacher?.authPassword || ""}</p>
+                <p className="text-sm font-black text-slate-800">{shownPassword(deliverTeacher?.authPassword)}</p>
                 <Button aria-label="Copiar" title="Copiar"
                   variant="outline"
                   size="icon"
                   className="rounded-2xl"
-                  onClick={() => copy(deliverTeacher?.authPassword || "")}
+                  onClick={() => copy(copyablePassword(deliverTeacher?.authPassword))}
                 >
                   <Copy className="h-4 w-4" />
                 </Button>
