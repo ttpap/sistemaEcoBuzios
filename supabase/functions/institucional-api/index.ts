@@ -19,8 +19,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Cache em memória por instância (padrão 10 min; secret INSTITUCIONAL_CACHE_TTL_SECONDS, 0 desliga).
-const CACHE_TTL_MS = (Number(Deno.env.get("INSTITUCIONAL_CACHE_TTL_SECONDS") ?? "600") || 0) * 1000;
+// Cache em memória por instância (padrão 2 min; secret INSTITUCIONAL_CACHE_TTL_SECONDS, 0 desliga).
+const CACHE_TTL_MS = (Number(Deno.env.get("INSTITUCIONAL_CACHE_TTL_SECONDS") ?? "120") || 0) * 1000;
 let cache: { at: number; body: Promise<string> } | null = null;
 
 const MAX_ACOES = 50;
@@ -140,7 +140,7 @@ serve(async (req) => {
     return respond(JSON.stringify({ ok: false, error: "server_misconfigured" }), 500);
   }
 
-  const publicCache = { "Cache-Control": "public, max-age=300, s-maxage=600" };
+  const publicCache = { "Cache-Control": "public, max-age=60" };
 
   try {
     const now = Date.now();
