@@ -1,20 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { StudentRegistration } from "@/types/student";
 import { mapStudentRowToModel } from "@/integrations/supabase/mappers";
-import { getTeacherSessionLogin, getTeacherSessionPassword } from "@/utils/teacher-auth";
-import { getCoordinatorSessionLogin, getCoordinatorSessionPassword } from "@/utils/coordinator-auth";
-
-function getModeBStaffCreds(): { login: string; password: string } | null {
-  const tLogin = getTeacherSessionLogin();
-  const tPw = getTeacherSessionPassword();
-  if (tLogin && tPw) return { login: tLogin, password: tPw };
-
-  const cLogin = getCoordinatorSessionLogin();
-  const cPw = getCoordinatorSessionPassword();
-  if (cLogin && cPw) return { login: cLogin, password: cPw };
-
-  return null;
-}
+import { getModeBStaffCreds } from "@/utils/staff-creds";
 
 // Colunas das listas SEM a foto (base64 pesado) e SEM auth_password (sensível).
 // A foto é carregada sob demanda (StudentAvatar / detalhe), o que deixa o boot

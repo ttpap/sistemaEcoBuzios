@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getActiveProjectId } from "@/utils/projects";
+import { getModeBStaffCreds } from "@/utils/staff-creds";
 
 const STUDENT_SESSION_KEY = "ecobuzios_student_session"; // stores { studentId, projectId? }
 const STUDENT_PASSWORD_KEY = "ecobuzios_student_password";
@@ -142,8 +143,12 @@ export function logoutStudent() {
 }
 
 export async function resetStudentPassword(studentId: string): Promise<boolean> {
+  // Admin (JWT) é reconhecido no servidor; professor/coordenador mandam login+senha.
+  const creds = getModeBStaffCreds();
   const { data, error } = await supabase.rpc("mode_b_reset_student_password", {
     p_student_id: studentId,
+    p_login: creds?.login ?? null,
+    p_password: creds?.password ?? null,
   });
   if (error) return false;
   return data === true;
