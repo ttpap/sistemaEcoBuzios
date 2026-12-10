@@ -6,10 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { showError, showSuccess } from "@/utils/toast";
-import { confirmDialog } from "@/components/ConfirmDialog";
-import { getTeacherSessionTeacherId } from "@/utils/teacher-auth";
-import { DEFAULT_TEACHER_PASSWORD, readGlobalTeachers, updateGlobalTeacher, resetTeacherPasswordToDefault } from "@/utils/teachers";
-import { KeyRound, RotateCcw, Save, ShieldCheck } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  getTeacherSessionLogin,
+  getTeacherSessionPassword,
+  getTeacherSessionTeacherId,
+  setTeacherSessionPassword,
+} from "@/utils/teacher-auth";
+import { readGlobalTeachers } from "@/utils/teachers";
+import { KeyRound, Save, ShieldCheck } from "lucide-react";
 import TeacherForm from "@/components/TeacherForm";
 
 export default function TeacherAccount() {
@@ -22,35 +27,42 @@ export default function TeacherAccount() {
   const [pw1, setPw1] = useState("");
   const [pw2, setPw2] = useState("");
 
-  const onSave = () => {
-    if (!teacherId) return;
-    if (pw1.length < 6) {
-      showError("A senha deve ter pelo menos 6 caracteres.");
+  const onSave = async () => {
+    const login = getTeacherSessionLogin();
+    const current = getTeacherSessionPassword();
+    if (!teacherId || !login || !current) {
+      showError("Sessão expirada. Entre novamente.");
+      return;
+    }
+    if (pw1.trim().length < 8) {
+      showError("A senha deve ter pelo menos 8 caracteres.");
       return;
     }
     if (pw1 !== pw2) {
       showError("As senhas não conferem.");
       return;
     }
-    updateGlobalTeacher(teacherId, { authPassword: pw1 });
+    const { data, error } = await supabase.rpc("mode_b_staff_change_password", {
+      p_login: login,
+      p_old: current,
+      p_new: pw1,
+    });
+    if (error) {
+      showError(error.message);
+      return;
+    }
+    if (data === "weak_password") {
+      showError("Escolha outra senha: diferente da senha padrão e do seu login.");
+      return;
+    }
+    if (data !== "ok") {
+      showError("Sessão expirada. Entre novamente.");
+      return;
+    }
+    setTeacherSessionPassword(pw1.trim());
     setPw1("");
     setPw2("");
     showSuccess("Senha atualizada.");
-  };
-
-  const onReset = async () => {
-    if (!teacherId) return;
-    const ok = await confirmDialog({
-      title: "Resetar sua senha?",
-      description: `Sua senha será redefinida para a senha padrão (${DEFAULT_TEACHER_PASSWORD}).`,
-      confirmText: "Resetar senha",
-      destructive: true,
-    });
-    if (!ok) return;
-    resetTeacherPasswordToDefault(teacherId);
-    setPw1("");
-    setPw2("");
-    showSuccess("Senha resetada para o padrão.");
   };
 
   if (!teacher) return null;
@@ -104,17 +116,9 @@ export default function TeacherAccount() {
                 >
                   <Save className="h-4 w-4" /> Salvar nova senha
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-12 rounded-2xl font-black border-slate-200 bg-white gap-2"
-                  onClick={onReset}
-                >
-                  <RotateCcw className="h-4 w-4" /> Resetar para padrão
-                </Button>
               </div>
               <p className="mt-4 text-xs font-bold text-slate-600">
-                Dica: se esquecer a senha, você (ou o administrador) pode resetar para a senha padrão.
+                Dica: se esquecer a senha, peça ao administrador para redefinir.
               </p>
             </div>
           </CardContent>
