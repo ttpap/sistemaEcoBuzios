@@ -37,6 +37,7 @@ import { getStudentPhoto } from "@/utils/student-photo-cache";
 import { getTeacherSessionLogin, getTeacherSessionPassword } from "@/utils/teacher-auth";
 import { getCoordinatorSessionLogin, getCoordinatorSessionPassword } from "@/utils/coordinator-auth";
 import { getActiveProjectId } from "@/utils/projects";
+import { modeBCredParams } from "@/utils/mode-b-creds";
 
 function getModeBStaffCreds(): { login: string; password: string } | null {
   const tLogin = getTeacherSessionLogin();
@@ -531,6 +532,7 @@ const StudentForm = ({
       if (selfStudentId && initialData && String(initialData.id) === selfStudentId) {
         console.info("[StudentForm] path=student_self_update");
         const { error: selfErr } = await supabase.rpc("mode_b_student_self_update", {
+          ...modeBCredParams(),
           p_student_id: selfStudentId,
           p_full_name: row.full_name,
           p_social_name: row.social_name ?? null,

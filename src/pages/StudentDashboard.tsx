@@ -34,6 +34,7 @@ import {
 import { getActiveProject, getActiveProjectId } from "@/utils/projects";
 import { fetchModeBStudentMonthSchedule, setModeBStudentJustification } from "@/services/modeBService";
 import { showError, showSuccess } from "@/utils/toast";
+import { modeBCredParams } from "@/utils/mode-b-creds";
 
 function toYMD(d: Date) {
   const y = d.getFullYear();
@@ -188,7 +189,7 @@ export default function StudentDashboard() {
         const { supabase } = await import("@/integrations/supabase/client");
         const { mapStudentRowToModel } = await import("@/integrations/supabase/mappers");
         const { writeGlobalStudents } = await import("@/utils/storage");
-        const { data } = await supabase.rpc("mode_b_get_student_profile", { p_student_id: studentId });
+        const { data } = await supabase.rpc("mode_b_get_student_profile", { p_student_id: studentId, ...modeBCredParams() });
         if (data && Array.isArray(data) && data.length > 0) {
           const mapped = mapStudentRowToModel(data[0]);
           setStudent(mapped);

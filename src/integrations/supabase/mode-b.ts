@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { modeBCredParams } from "@/utils/mode-b-creds";
 
 export type ModeBStudentMonthRow = {
   ymd: string; // YYYY-MM-DD
@@ -21,6 +22,7 @@ export async function fetchModeBStudentMonthSchedule(input: {
     p_project_id: input.projectId,
     p_student_id: input.studentId,
     p_month: input.month,
+    ...modeBCredParams(),
   });
   if (error || !data) return [] as ModeBStudentMonthRow[];
   return data as unknown as ModeBStudentMonthRow[];
@@ -39,6 +41,7 @@ export async function setModeBStudentJustification(input: {
     p_student_id: input.studentId,
     p_date: input.ymd,
     p_message: input.message,
+    ...modeBCredParams(),
   });
   if (error) throw error;
   return data as unknown as string; // uuid
@@ -61,6 +64,7 @@ export async function fetchModeBClassMonthJustifications(input: {
     p_project_id: input.projectId,
     p_class_id: input.classId,
     p_month: input.month,
+    ...modeBCredParams(),
   });
   if (error || !data) return [] as ModeBClassJustificationRow[];
   return data as unknown as ModeBClassJustificationRow[];

@@ -8,6 +8,7 @@ import StudentForm from "@/components/StudentForm";
 import { readGlobalStudents, writeGlobalStudents } from "@/utils/storage";
 import { getStudentSessionStudentId } from "@/utils/student-auth";
 import { StudentRegistration } from "@/types/student";
+import { modeBCredParams } from "@/utils/mode-b-creds";
 
 export default function StudentSelfEdit() {
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ export default function StudentSelfEdit() {
       try {
         const { supabase } = await import("@/integrations/supabase/client");
         const { mapStudentRowToModel } = await import("@/integrations/supabase/mappers");
-        const { data } = await supabase.rpc("mode_b_get_student_profile", { p_student_id: studentId });
+        const { data } = await supabase.rpc("mode_b_get_student_profile", { p_student_id: studentId, ...modeBCredParams() });
         if (data && Array.isArray(data) && data.length > 0) {
           const mapped = mapStudentRowToModel(data[0]);
           setStudent(mapped);

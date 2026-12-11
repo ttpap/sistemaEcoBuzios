@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { modeBCredParams } from "@/utils/mode-b-creds";
 import type { EnelRow } from "@/utils/enel-report-pdf";
 
 export async function fetchEnelReportRows(
@@ -6,7 +7,7 @@ export async function fetchEnelReportRows(
   month: string,
   classId?: string | null,
 ): Promise<EnelRow[]> {
-  const params: any = { p_project_id: projectId, p_month: month };
+  const params: any = { p_project_id: projectId, p_month: month, ...modeBCredParams() };
   if (classId) params.p_class_id = classId;
 
   const { data, error } = await supabase.rpc("enel_report_rows", params);

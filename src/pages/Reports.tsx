@@ -64,6 +64,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { modeBCredParams } from "@/utils/mode-b-creds";
 
 const HORAS_POR_AULA = 2;
 const HORAS_POR_RELATORIO = 1;
@@ -1096,7 +1097,7 @@ export default function Reports() {
           }
 
           try {
-            const { data } = await supabase.rpc("list_prestacao_contas_reports", { p_project_id: activeProjectId });
+            const { data } = await supabase.rpc("list_prestacao_contas_reports", { p_project_id: activeProjectId, ...modeBCredParams() });
             if (data) setPcSavedReports(data as typeof pcSavedReports);
           } catch {
             setPcSavedReports([]);
@@ -1358,7 +1359,7 @@ export default function Reports() {
   const loadSavedReports = async () => {
     const activeProjectId = getActiveProject()?.id ?? getActiveProjectId();
     if (!activeProjectId) return;
-    const { data, error } = await supabase.rpc("list_prestacao_contas_reports", { p_project_id: activeProjectId });
+    const { data, error } = await supabase.rpc("list_prestacao_contas_reports", { p_project_id: activeProjectId, ...modeBCredParams() });
     if (error) { console.error("Erro ao carregar relatórios:", error.message); return; }
     if (data) setPcSavedReports(data as typeof pcSavedReports);
   };
@@ -1374,6 +1375,7 @@ export default function Reports() {
       p_month: pcMonth,
       p_text: pcText,
       p_photos: pcPhotos,
+      ...modeBCredParams(),
     });
     if (error) {
       showError("Não foi possível salvar o relatório: " + error.message);
@@ -1387,7 +1389,7 @@ export default function Reports() {
 
   const deleteReport = async (id: string) => {
     const activeProjectId = getActiveProject()?.id ?? getActiveProjectId();
-    await supabase.rpc("delete_prestacao_contas_report", { p_id: id, p_project_id: activeProjectId });
+    await supabase.rpc("delete_prestacao_contas_report", { p_id: id, p_project_id: activeProjectId, ...modeBCredParams() });
     if (pcLoadedId === id) {
       setPcLoadedId(null);
       setPcTitle("");

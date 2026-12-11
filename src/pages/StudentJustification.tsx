@@ -32,6 +32,7 @@ import { getActiveProjectId } from "@/utils/projects";
 import { upsertStudentJustificationRemote } from "@/services/studentJustificationsService";
 import { showSuccess, showError } from "@/utils/toast";
 import { fetchModeBStudentMonthSchedule } from "@/services/modeBService";
+import { modeBCredArgs } from "@/utils/mode-b-creds";
 
 type MyJustification = {
   id: string;
@@ -125,14 +126,13 @@ export default function StudentJustification() {
           const extStart = new Date(now.getFullYear(), now.getMonth() - 2, 1);
           const extEnd = new Date(now.getFullYear(), now.getMonth() + 2, 1);
           const classIds = classes.map((c) => c.classId);
-          const { data: justData } = await supabase
-            .from("student_justifications")
-            .select("*")
-            .eq("student_id", studentId)
-            .in("class_id", classIds)
-            .gte("date", toYMD(extStart))
-            .lt("date", toYMD(extEnd))
-            .order("date", { ascending: false });
+          const { data: justData } = await supabase.rpc("mode_b_student_justifications", {
+            p_student_id: studentId,
+            p_class_ids: classIds,
+            p_from: toYMD(extStart),
+            p_to: toYMD(extEnd),
+            ...modeBCredArgs(),
+          });
 
           if (justData) {
             const seen = new Set<string>();
@@ -232,10 +232,10 @@ export default function StudentJustification() {
   const handleDelete = () => {
     const run = async () => {
       if (!supabase || !deleteTarget) return;
-      const { error } = await supabase
-        .from("student_justifications")
-        .delete()
-        .eq("id", deleteTarget.id);
+      const { error } = await supabase.rpc("mode_b_delete_student_justification", {
+        p_id: deleteTarget.id,
+        ...modeBCredArgs(),
+      });
       if (error) {
         showError("Não foi possível remover a justificativa.");
         return;
