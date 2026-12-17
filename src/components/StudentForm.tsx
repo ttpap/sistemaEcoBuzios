@@ -29,6 +29,7 @@ import { readGlobalStudents, writeGlobalStudents } from '@/utils/storage';
 import { DEFAULT_STUDENT_PASSWORD, getStudentLoginFromRegistration, getStudentSessionStudentId } from '@/utils/student-auth';
 import { allocateNewStudentRegistration } from '@/utils/student-registration';
 import { lookupCep } from '@/utils/cep';
+import { IMAGE_TERM_TEXT } from '@/constants/image-term';
 import { BAIRROS, ESCOLARIDADES, OUTRO_BAIRRO, SEM_INFORMACAO, bairroDoCep, normalizeBairro } from '@/constants/student-options';
 import { studentsService } from "@/services/studentsService";
 import { supabase } from "@/integrations/supabase/client";
@@ -1195,7 +1196,7 @@ const StudentForm = ({
               <SectionHeader icon={Camera} title="7. Imagem" subtitle="Autorização de Uso" />
               <Dialog>
                 <DialogTrigger asChild><Button variant="outline" size="sm" className="rounded-xl gap-2 font-bold"><Info className="h-4 w-4" /> Ler Termo</Button></DialogTrigger>
-                <DialogContent className="rounded-[2rem]"><DialogHeader><DialogTitle className="font-black">Termo de Autorização de Uso de Imagem</DialogTitle></DialogHeader><div className="text-sm text-slate-600 leading-relaxed p-4">Autorizo a EcoBúzios a utilizar, de forma gratuita, a imagem e voz do aluno para fins institucionais, pedagógicos e de divulgação em redes sociais, sites e materiais impressos da instituição.</div></DialogContent>
+                <DialogContent className="rounded-[2rem]"><DialogHeader><DialogTitle className="font-black">Termo de Autorização de Uso de Imagem</DialogTitle></DialogHeader><div className="text-sm text-slate-600 leading-relaxed p-4">{IMAGE_TERM_TEXT}</div></DialogContent>
               </Dialog>
             </div>
             <FormField control={form.control} name="imageAuthorization" render={({ field }) => (

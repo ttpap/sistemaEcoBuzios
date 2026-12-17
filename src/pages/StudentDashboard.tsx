@@ -24,7 +24,7 @@ import {
 import type { AttendanceStatus } from "@/types/attendance";
 import type { StudentRegistration } from "@/types/student";
 
-import { readGlobalStudents } from "@/utils/storage";
+import { readGlobalStudents, writeGlobalStudents } from "@/utils/storage";
 import {
   DEFAULT_STUDENT_PASSWORD,
   getStudentSessionLogin,
@@ -35,6 +35,7 @@ import { getActiveProject, getActiveProjectId } from "@/utils/projects";
 import { fetchModeBStudentMonthSchedule, setModeBStudentJustification } from "@/services/modeBService";
 import { showError, showSuccess } from "@/utils/toast";
 import { modeBCredParams } from "@/utils/mode-b-creds";
+import { ImageAuthorizationReminder } from "@/components/ImageAuthorizationReminder";
 
 function toYMD(d: Date) {
   const y = d.getFullYear();
@@ -588,6 +589,19 @@ export default function StudentDashboard() {
           </p>
         </div>
       </div>
+
+      {/* Lembrete: autorização de uso de imagem pendente */}
+      {studentId && student.imageAuthorization !== "authorized" && (
+        <ImageAuthorizationReminder
+          studentId={studentId}
+          onAuthorized={() => {
+            const updated = { ...student, imageAuthorization: "authorized" };
+            setStudent(updated);
+            const list = readGlobalStudents<StudentRegistration[]>([]);
+            writeGlobalStudents([...list.filter((s) => s.id !== updated.id), updated]);
+          }}
+        />
+      )}
 
       {/* Annual stats — topo */}
       <Card className="border-none shadow-xl shadow-slate-200/40 rounded-[2.5rem] overflow-hidden">
