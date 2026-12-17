@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { 
   User, ShieldAlert, School, MapPin, HeartPulse, Camera, FileText, 
-  CheckCircle2, Save, Info, Plus
+  CheckCircle2, Save, Info, Plus, AlertTriangle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -180,6 +180,9 @@ const SCHOOLS_BY_TYPE: Record<string, string[]> = {
   ]
 };
 
+const IMAGE_AUTH_REQUIRED_MSG =
+  "Para concluir a inscrição é obrigatório autorizar o uso de imagem e voz (item 7).";
+
 const HEALTH_PROBLEMS = [
   "Asma", "Diabetes", "Epilepsia", "Problemas Cardíacos", "Problemas Renais", 
   "Problemas de Visão", "Problemas de Audição", "Deficiência Motora"
@@ -254,7 +257,8 @@ const schema = z.object({
   observations: z.string().optional(),
 
   // 6. Imagem
-  imageAuthorization: z.string().min(1, "Obrigatório"),
+  // Inscrição nova exige "authorized" (validação no resolver, abaixo).
+  imageAuthorization: z.string().default(""),
 
   // 7. Documentos
   docsDelivered: z.array(z.string()).default([]),
@@ -298,7 +302,22 @@ const StudentForm = ({
   const photoInputRef = useRef<HTMLInputElement>(null);
   
   const form = useForm<z.infer<typeof schema>>({
-    resolver: zodResolver(schema),
+    // Inscrição nova só conclui com a autorização de uso de imagem marcada
+    // (filmagens de espetáculo e registros para patrocinadores não têm como
+    // filtrar quem aparece). Na edição de cadastros antigos não bloqueia.
+    resolver: zodResolver(
+      initialData
+        ? schema
+        : schema.superRefine((data, ctx) => {
+            if (data.imageAuthorization !== "authorized") {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: IMAGE_AUTH_REQUIRED_MSG,
+                path: ["imageAuthorization"],
+              });
+            }
+          }),
+    ),
     defaultValues: {
       fullName: initialData?.fullName || "",
       socialName: initialData?.socialName || "",
@@ -351,7 +370,7 @@ const StudentForm = ({
       healthProblemsOther: initialData?.healthProblemsOther || "",
       observations: initialData?.observations || "",
       
-      imageAuthorization: initialData?.imageAuthorization || "authorized",
+      imageAuthorization: initialData ? (initialData.imageAuthorization || "") : "",
       docsDelivered: initialData?.docsDelivered || [],
     },
   });
@@ -752,6 +771,10 @@ const StudentForm = ({
       valuesSnapshot: form.getValues(),
     });
 
+    if (firstField === "imageAuthorization" && firstMsg) {
+      showError(firstMsg);
+      return;
+    }
     showError(firstMsg ? `${firstField}: ${firstMsg}` : "Existem campos obrigatórios inválidos. Verifique o formulário.");
   };
 
@@ -1176,7 +1199,34 @@ const StudentForm = ({
               </Dialog>
             </div>
             <FormField control={form.control} name="imageAuthorization" render={({ field }) => (
-              <FormItem><FormControl><RadioGroup onValueChange={field.onChange} value={field.value} className="grid md:grid-cols-2 gap-6"><div className={`flex items-center space-x-4 p-6 rounded-[2rem] border-2 transition-all cursor-pointer ${field.value === 'authorized' ? 'bg-emerald-50 border-emerald-500' : 'bg-slate-50 border-transparent'}`}><RadioGroupItem value="authorized" id="img-auth" /><label htmlFor="img-auth" className="text-sm font-black text-emerald-800 cursor-pointer">AUTORIZO o uso de imagem e voz</label></div><div className={`flex items-center space-x-4 p-6 rounded-[2rem] border-2 transition-all cursor-pointer ${field.value === 'not_authorized' ? 'bg-red-50 border-red-500' : 'bg-slate-50 border-transparent'}`}><RadioGroupItem value="not_authorized" id="img-no-auth" /><label htmlFor="img-no-auth" className="text-sm font-black text-red-800 cursor-pointer">NÃO AUTORIZO o uso de imagem e voz</label></div></RadioGroup></FormControl><FormMessage /></FormItem>
+              <FormItem>
+                <label
+                  htmlFor="img-auth"
+                  className={`flex items-start gap-4 p-6 rounded-[2rem] border-2 transition-all cursor-pointer ${field.value === 'authorized' ? 'bg-emerald-50 border-emerald-500' : 'bg-slate-50 border-slate-200'}`}
+                >
+                  <FormControl>
+                    <Checkbox
+                      id="img-auth"
+                      className="mt-0.5 h-5 w-5"
+                      checked={field.value === "authorized"}
+                      onCheckedChange={(v) => field.onChange(v ? "authorized" : "not_authorized")}
+                    />
+                  </FormControl>
+                  <span className="text-sm font-black text-slate-800">
+                    Li o termo e AUTORIZO o uso de imagem e voz do(a) aluno(a) *
+                  </span>
+                </label>
+                <FormMessage />
+                <div className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                  <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" />
+                  <p>
+                    <span className="font-black">Autorização obrigatória.</span> Durante o ano o projeto faz filmagens e
+                    fotos das aulas e dos espetáculos, além dos registros exigidos pelos patrocinadores, e não é possível
+                    filtrar quem aparece. Por isso, a não aceitação deste termo inviabiliza a participação no projeto e a
+                    inscrição não pode ser concluída.
+                  </p>
+                </div>
+              </FormItem>
             )} />
           </CardContent>
         </Card>
